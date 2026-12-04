@@ -1,2 +1,3 @@
-# Vibration classifier
-Classifies vibration trends. Run `python3 main.py`.
+# Vibration
+Classifies trends.
+Run `python3 main.py`.
