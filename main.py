@@ -1,28 +1,63 @@
-import os,json;from math import*;from itertools import accumulate as A;from glob import glob;from statistics import median as M;a=lambda a,c,b:len(a)>=c and a[-1]-a[0]>=b
-def g(X,ac):
- B=list(map(log,ac));t=sorted(B);Z,c=max(((t[a]-t[a-1],a)for a in range(1,len(t))));U=(t[c]+t[c-1])/2 if Z>1.2 and t[c-1]<log(0.2)else-1e99;z=[a for a,b in enumerate(B)if b>U];i,u=([a[b]for b in z]for a in(X,B))
- if not a(i,15,14):return(1,None)
- m=max(0.012,1.048*M((abs(a-b)for a,b in zip(u,u[1:]))));D=max(0.15,2.5*m);P=max(5,4*M((b-a for a,b in zip(i,i[1:]))));p=[b for a,b in enumerate(z)if abs(u[a]-M(u[max(0,a-2):a]+u[a+1:a+3]))<=max(1.5,6*m)];f,g=([a[b]for b in p]for a in(X,B));C=0
- for ab in range(2,6):
-  c=len(g)-ab;o=z.index(p[c])
-  if min(g[c:])>max(g[:c])+D and i[-1]-(i[o-1]+i[o])/2<7 and(f[c]-f[c-1]<=P)and(p[c]-p[c-1]==o-z.index(p[c-1])):f=f[:c];g=g[:c];i=i[:o];C=1;break
- if len(g)<8:return(C,None)
- R=(len(g)+299)//300;k,T=([M(a[b:b+R])for b in range(0,len(a),R)]for a in(f,g));l=len(k);N,I,n,J=[[0]+list(A(a))for a in zip(*[(a,a*a,b,a*b)for a,b in zip(k,T)])];y=n[-1];v=(0,0,0,0,0,0)
- for d in range(1,l-2):
-  e=(k[d-1]+k[d])/2;h=n[d]/d
-  if e-k[0]<9:continue
-  for b in range(d,l):
-   S=l-b;E=k[b]-e;L=b-d;K=N[b]-N[d];V=(K-e*L)/E+S;H=(I[b]-I[d]-2*e*K+e*e*L)/E**2+S;W=(J[b]-J[d]-e*(n[b]-n[d]))/E+y-n[b];j=(W-h*V)/H;q=j*j*H-l*(h-y/l)**2-2*m*m*(b>d)
-   if j>=D and q>v[0]:v=(q,h,j,e,k[b],2+(k[-1]-k[b]>=7 and M(g[-4:])<h+j+max(0.06,m)))
-   if d+1<b<l-2 and k[b-1]-k[d]>=1.5:
-    s=(n[b]-n[d])/(b-d);w=(y-n[b])/(l-b);j=s-h;q=d*h*h+(b-d)*s*s+(l-b)*w*w-y**2/l-3*m*m
-    if j>=D and s-w>=max(D,0.45*j)and(q>v[0]):v=(q,h,j,e,k[b],4)
- q,h,j,e,w,G=v
- if q<max(0.3*(sum((a*a for a in T))-y**2/l),5*m*m):return(C,None)
- if G==2:
-  O=exp(h);Y=exp(M(g[-5:]))-O;F=lambda a:next(((f[b-1]+f[b])/2 for b in range(1,len(f)-2)if M(g[b:b+3])>log(O+a*Y)),f[-1]);x,r=(F(0.1),F(0.8));e=x-(r-x)/7;Q=x-0.547*(r-x);s=F(0.4)
-  if abs(Q-s+2.414*(r-s))<0.15*(r-x):e=Q
- o=sum((a<e for a in i));c=sum((a<e for a in f));r=[a for a,b in zip(f,g)if a<e-2 and b>h+0.65*j];aa=[a for a,b in zip(f,g)if a>w+2 and b>h+0.65*j]
- if a(i,15,14)and a(i[:o],6,10)and a(i[o:],7,14)and(not(a(r,4,7)and len(r)>0.18*o))and(not(G==4 and(a(aa,4,7)or f[c]-f[c-1]>P or p[c]-p[c-1]>1))):return(G,e)
- return(C,None)
-c=glob(os.getenv('MAKEFUN_INPUT_DIR','/input')+'/*.in')[0];b=json.load(open(c));e,f=g(*map(b.get,sorted(b)));d=os.getenv('MAKEFUN_OUTPUT_DIR','/output');os.makedirs(d,exist_ok=True);open(d+'/'+c.split('/')[-1][:-3]+'.out','w').write(json.dumps(dict(label='no_change insufficient_data sustained_rise step_stable spike_recovery'.split()[e],onset_time=f))+'\n')
+import os,json,math,bisect
+from pathlib import Path
+from statistics import median as M
+
+def f(t,y,e=True):
+ n=len(t)
+ if n<15 or t[-1]-t[0]<14:return 'insufficient_data',None
+ d=[y[i]-y[i-1] for i in range(1,n)];m=M(d);s=max(.015,M([abs(v-m) for v in d])*1.048)
+ z=[];u=[]
+ for i,v in enumerate(y):
+  q=y[max(0,i-2):i]+y[i+1:i+3]
+  if abs(v-M(q))<max(.65,6*s):u.append(t[i]);z.append(v)
+ N=len(z)
+ if N<8:return 'no_change',None
+ if e:
+  for k in range(2,6):
+   j=N-k;B=M(z[max(0,j-12):j]);h=M(z[j:])-B
+   p=bisect.bisect_left(t,u[j]);o=(t[p-1]+t[p])/2
+   O=any(min(z[i:i+3])>B+.6*h for i in range(max(0,j-12)))
+   if z[j-1]<B+.25*h and h>max(.2,4*s) and min(z[j:])>B+.5*h and t[-1]-o<7 and not O and t[p]-t[p-1]<7:
+    r=f(t[:p],y[:p],False)
+    return r if r[1]!=None else ('insufficient_data',None)
+ h=max(1,(N+279)//280);x=[M(u[i:i+h]) for i in range(0,N,h)];v=[M(z[i:i+h]) for i in range(0,N,h)];L=len(v)
+ P=[[0.] for _ in range(4)]
+ for a,b in zip(x,v):
+  for p,c in zip(P,(a,a*a,b,a*b)):p.append(p[-1]+c)
+ T,Q,Y,R=P;S=Y[-1];V=sum(b*b for b in v)-S*S/L
+ H=(0,)*6
+ for a in range(3,L-3):
+  for b in range(a,L):
+   c=x[b]-x[a] or 1;j=b-a
+   A=(T[b]-T[a]-j*x[a])/c+L-b
+   C=(Q[b]-Q[a]-2*x[a]*(T[b]-T[a])+j*x[a]**2)/c**2+L-b
+   E=(R[b]-R[a]-x[a]*(Y[b]-Y[a]))/c+S-Y[b]
+   d=C-A*A/L
+   D=(E-A*S/L)/d;B=(S-D*A)/L;G=D*D*d
+   if D>max(.16,3*s) and G>H[0]:H=(G,0,a,b,B,D)
+   if b>a+1 and L-b>=3:
+    l=Y[a]/a;r=(Y[b]-Y[a])/(b-a);e=(S-Y[b])/(L-b)
+    G=Y[a]**2/a+(Y[b]-Y[a])**2/(b-a)+(S-Y[b])**2/(L-b)-S*S/L-3*s*s
+    if r-l>max(.2,3*s) and e-l<.65*(r-l) and G>H[0]:H=(G,1,a,b,l,r-l)
+ G,K,a,b,B,D=H
+ if G<max(.35*V,8*s*s):return 'no_change',None
+ J=bisect.bisect_left(u,x[a])
+ if K or b-a<3:
+  o=(u[J-1]+u[J])/2
+ else:
+  B=M(z[:max(6,J//2)])
+  j=next((i for i in range(1,N-2) if M(z[i:i+3])>B+.15*D),J)
+  o=(u[j-1]+u[j])/2 if D>1.9 else x[a]-1.5*(z[J]>B+s)
+ p=bisect.bisect_left(t,o)
+ if p<6 or t[p-1]-t[0]<10 or n-p<7 or t[-1]-t[p]<14:return 'no_change',None
+ if any(u[i+6]-u[i]>=5 and min(z[i:i+7])>B+.65*D for i in range(max(0,J-7))):return 'no_change',None
+ if K:
+  if t[p]-t[p-1]>7:return 'no_change',None
+  return 'spike_recovery',o
+ r=b>=L-4 or M(v[-max(4,L//10):])-M(v[-max(10,L//4):-max(4,L//10)])>max(.09,2*s)
+ return ('sustained_rise' if r else 'step_stable'),o
+
+p=next(Path(os.getenv('MAKEFUN_INPUT_DIR','/input')).glob('*.in'));d=json.loads(p.read_text());t=d['timestamps'];y=list(map(math.log,d['values']));v=sorted(y);k=max(range(len(v)-1),key=lambda i:v[i+1]-v[i])
+if v[k+1]-v[k]>.4 and v[k]<-1.6 and len(v)-k-1>=max(6,len(v)*.1):
+ c=(v[k]+v[k+1])/2;t,y=map(list,zip(*[(a,b) for a,b in zip(t,y) if b>c]))
+l,o=f(t,y);q=Path(os.getenv('MAKEFUN_OUTPUT_DIR','/output'));q.mkdir(parents=True,exist_ok=True);(q/(p.stem+'.out')).write_text(json.dumps({'label':l,'onset_time':o})+'\n')
