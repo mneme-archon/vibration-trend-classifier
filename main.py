@@ -1,6 +1,6 @@
 import os,json;from math import*;from itertools import accumulate as A;from glob import glob;from statistics import median as M;a=lambda a,c,b:len(a)>=c and a[-1]-a[0]>=b
 def g(X,ac):
- B=list(map(log,ac));t=sorted(B);Z,c=max(((t[a]-t[a-1],a)for a in range(1,len(t))));U=(t[c]+t[c-1])/2 if Z>1.2 and t[c-1]<log(0.2)else-1e+99;z=[a for a,b in enumerate(B)if b>U];i,u=([a[b]for b in z]for a in(X,B))
+ B=list(map(log,ac));t=sorted(B);Z,c=max(((t[a]-t[a-1],a)for a in range(1,len(t))));U=(t[c]+t[c-1])/2 if Z>1.2 and t[c-1]<log(0.2)else-1e99;z=[a for a,b in enumerate(B)if b>U];i,u=([a[b]for b in z]for a in(X,B))
  if not a(i,15,14):return(1,None)
  m=max(0.012,1.048*M((abs(a-b)for a,b in zip(u,u[1:]))));D=max(0.15,2.5*m);P=max(5,4*M((b-a for a,b in zip(i,i[1:]))));p=[b for a,b in enumerate(z)if abs(u[a]-M(u[max(0,a-2):a]+u[a+1:a+3]))<=max(1.5,6*m)];f,g=([a[b]for b in p]for a in(X,B));C=0
  for ab in range(2,6):
